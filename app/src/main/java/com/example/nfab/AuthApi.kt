@@ -30,9 +30,25 @@ data class LoginResponse(
     val token: TokenInfo
 )
 
+data class RegisterRequest(
+    val email: String,
+    val password: String,
+    val firstname: String,
+    val lastname: String,
+    val date_of_birth: String,
+    val role_id: Int = 1
+)
+
+
+
 interface AuthApi {
     @POST("api/auth/login")
     suspend fun login(@Body request: LoginRequest): LoginResponse
+
+    @POST("api/auth/register")
+    suspend fun register(@Body request: RegisterRequest): LoginResponse
+
+
 }
 
 //Retrofit : asynchrone

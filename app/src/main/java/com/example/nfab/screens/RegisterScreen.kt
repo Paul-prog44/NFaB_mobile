@@ -9,11 +9,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.nfab.RegisterRequest
+import com.example.nfab.RetrofitClient.authApi
+import com.example.nfab.SessionManager
 import com.example.nfab.ui.theme.NFaBTheme
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import android.util.Patterns
 
+fun isValidEmail(email: String): Boolean {
+    return email.isNotBlank() && Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
+}
 @Composable
 fun RegisterScreen(
     modifier: Modifier = Modifier,
@@ -23,11 +31,15 @@ fun RegisterScreen(
     var lastname by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var statusMessage by remember { mutableStateOf<String?>(null) }
     var dateOfBirth by remember { mutableStateOf("") }
     var showDatePicker by remember { mutableStateOf(false) }
+    var isLoading by remember { mutableStateOf(false) }
+    var statusMessage by remember { mutableStateOf<String?>(null) }
 
     val datePickerState = rememberDatePickerState()
+    val coroutineScope = rememberCoroutineScope()
+
+
 
     if (showDatePicker) {
         DatePickerDialog(
@@ -122,7 +134,6 @@ fun RegisterScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            // Couche invisible cliquable pour ouvrir le DatePicker à coup sûr
             Box(
                 modifier = Modifier
                     .matchParentSize()
@@ -140,13 +151,48 @@ fun RegisterScreen(
                     lastname.isBlank() ||
                     dateOfBirth.isBlank()) {
                     statusMessage = "Veuillez renseigner tous les champs."
-                } else {
-                    statusMessage = "Formulaire prêt (appel API d'inscription à brancher)."
+                }
+
+                if (!isValidEmail(email)) {
+                    statusMessage = "Veuillez saisir une adresse email valide."
+                    return@Button
+                }
+
+                isLoading = true
+                statusMessage = null
+
+                coroutineScope.launch {
+                    try {
+                        val response = authApi.register(
+                            RegisterRequest(
+                                email = email.trim(),
+                                password = password,
+                                firstname = firstname,
+                                lastname = lastname,
+                                date_of_birth = dateOfBirth
+                            )
+                        )
+                        SessionManager.login(
+                            user = response.user,
+                            token = response.token)
+                    } catch (e: Exception) {
+                        statusMessage = "Erreur d'inscription: ${e.localizedMessage?: "Un problème est survenu."}"
+                    } finally {
+                        isLoading = false
+                    }
                 }
             },
+            enabled = !isLoading,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("S'inscrire")
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text("S'inscrire")
+            }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -155,6 +201,7 @@ fun RegisterScreen(
 
         TextButton(
             onClick = onNavigateToLogin,
+            enabled = !isLoading,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Déjà un compte ? Se connecter")
@@ -164,6 +211,7 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = statusMessage!!,
+                color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
