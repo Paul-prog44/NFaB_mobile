@@ -45,7 +45,7 @@ fun HomeScreen(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Ajouter un anniversaire")
+            Text("Ajouter un ami !")
         }
 
         Spacer(modifier = Modifier.height(12.dp))

@@ -1,5 +1,6 @@
 package com.example.nfab.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -9,6 +10,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.nfab.ui.theme.NFaBTheme
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun RegisterScreen(
@@ -20,6 +24,38 @@ fun RegisterScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var statusMessage by remember { mutableStateOf<String?>(null) }
+    var dateOfBirth by remember { mutableStateOf("") }
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    val datePickerState = rememberDatePickerState()
+
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            val localDate = Instant.ofEpochMilli(millis)
+                                .atZone(ZoneOffset.UTC)
+                                .toLocalDate()
+                            dateOfBirth = localDate.format(DateTimeFormatter.ISO_LOCAL_DATE) // YYYY-MM-DD
+                        }
+                        showDatePicker = false
+                    }
+                ) {
+                    Text("Valider")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text("Annuler")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -74,12 +110,36 @@ fun RegisterScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OutlinedTextField(
+                value = dateOfBirth,
+                onValueChange = {},
+                label = { Text("Date de naissance (AAAA-MM-JJ)") },
+                placeholder = { Text("Sélectionner une date") },
+                readOnly = true,
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            // Couche invisible cliquable pour ouvrir le DatePicker à coup sûr
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clickable { showDatePicker = true }
+            )
+        }
+
         Spacer(modifier = Modifier.height(20.dp))
 
         Button(
             onClick = {
-                if (email.isBlank() || password.isBlank()) {
-                    statusMessage = "Merci de renseigner au moins l'email et le mot de passe."
+                if (email.isBlank() ||
+                    password.isBlank() ||
+                    firstname.isBlank() ||
+                    lastname.isBlank() ||
+                    dateOfBirth.isBlank()) {
+                    statusMessage = "Veuillez renseigner tous les champs."
                 } else {
                     statusMessage = "Formulaire prêt (appel API d'inscription à brancher)."
                 }
@@ -90,6 +150,8 @@ fun RegisterScreen(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
+
+
 
         TextButton(
             onClick = onNavigateToLogin,
