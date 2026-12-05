@@ -18,7 +18,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    onLoginSuccess: (LoginResponse) -> Unit = {}
+    onLoginSuccess: (LoginResponse) -> Unit = {},
+    onNavigateToRegister: () -> Unit = {}
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -102,6 +103,16 @@ fun LoginScreen(
             } else {
                 Text("Se connecter")
             }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = onNavigateToRegister,
+            enabled = !isLoading,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Créer un compte")
         }
 
         if (statusMessage != null) {

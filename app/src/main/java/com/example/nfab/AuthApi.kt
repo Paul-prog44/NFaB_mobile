@@ -35,6 +35,7 @@ interface AuthApi {
     suspend fun login(@Body request: LoginRequest): LoginResponse
 }
 
+//Retrofit : asynchrone
 object RetrofitClient {
     private const val BASE_URL = "http://152.228.141.99:8000/"
     val authApi: AuthApi by lazy {
