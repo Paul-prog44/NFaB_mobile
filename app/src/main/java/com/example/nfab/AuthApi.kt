@@ -10,14 +10,14 @@ data class LoginRequest(
     val password: String
 )
 
-data class LoginResponse(
-    val user: UserInfo,
-    val token: TokenInfo
-)
-
 data class UserInfo(
+    val id: Int,
+    val email: String,
     val firstname: String,
-    val email: String
+    val lastname: String,
+    val role_id: Int,
+    val date_of_birth: String,
+    val created_at: String
 )
 
 data class TokenInfo(
@@ -25,15 +25,18 @@ data class TokenInfo(
     val token_type: String
 )
 
+data class LoginResponse(
+    val user: UserInfo,
+    val token: TokenInfo
+)
+
 interface AuthApi {
     @POST("api/auth/login")
     suspend fun login(@Body request: LoginRequest): LoginResponse
 }
 
-// Instance unique de Retrofit prête à l'emploi
 object RetrofitClient {
     private const val BASE_URL = "http://152.228.141.99:8000/"
-
     val authApi: AuthApi by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)

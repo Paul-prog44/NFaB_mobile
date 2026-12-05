@@ -9,15 +9,16 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.nfab.LoginRequest
-import com.example.nfab.RetrofitClient
+import com.example.nfab.LoginResponse
 import com.example.nfab.RetrofitClient.authApi
+import com.example.nfab.SessionManager
 import com.example.nfab.ui.theme.NFaBTheme
 import kotlinx.coroutines.launch
 
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    onLoginSuccess: (firstname: String, token: String) -> Unit = { _, _ -> }
+    onLoginSuccess: (LoginResponse) -> Unit = {}
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -78,7 +79,11 @@ fun LoginScreen(
                         val response = authApi.login(
                             LoginRequest(email = email.trim(), password = password)
                         )
-                        onLoginSuccess(response.user.firstname, response.token.access_token)
+                        SessionManager.login(
+                            user = response.user,
+                            token = response.token
+                        )
+                        onLoginSuccess(response)
                     } catch (e: Exception) {
                         statusMessage = "Erreur de connexion : ${e.localizedMessage ?: "vérifie l'API"}"
                     } finally {
