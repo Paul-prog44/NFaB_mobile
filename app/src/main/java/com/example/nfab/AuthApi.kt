@@ -1,7 +1,5 @@
 package com.example.nfab
 
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.POST
 
@@ -47,18 +45,5 @@ interface AuthApi {
 
     @POST("api/auth/register")
     suspend fun register(@Body request: RegisterRequest): LoginResponse
-
-
 }
 
-//Retrofit : asynchrone
-object RetrofitClient {
-    private const val BASE_URL = "http://152.228.141.99:8000/"
-    val authApi: AuthApi by lazy {
-        Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(AuthApi::class.java)
-    }
-}
