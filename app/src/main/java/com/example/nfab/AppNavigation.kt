@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.nfab.SessionManager
+import com.example.nfab.screens.AddFriendScreen
 import com.example.nfab.screens.HomeScreen
 import com.example.nfab.screens.LoginScreen
 import com.example.nfab.screens.RegisterScreen
@@ -20,14 +21,14 @@ fun AppNavigation(
     val navController = rememberNavController()
     val session by SessionManager.session.collectAsState()
 
-    // Réagit aux changements de session (connexion / déconnexion)
-    LaunchedEffect(session) {
-        if (session != null) {
+    LaunchedEffect(session, navController.currentBackStackEntry) {
+        val currentRoute = navController.currentBackStackEntry?.destination?.route
+        if (session != null && (currentRoute == AppRoutes.LOGIN || currentRoute == AppRoutes.REGISTER)) {
             navController.navigate(AppRoutes.HOME) {
-                popUpTo(AppRoutes.LOGIN) { inclusive = true }
+                popUpTo(0) { inclusive = true }
                 launchSingleTop = true
             }
-        } else {
+        } else if (session == null && currentRoute != AppRoutes.LOGIN && currentRoute != AppRoutes.REGISTER) {
             navController.navigate(AppRoutes.LOGIN) {
                 popUpTo(0) { inclusive = true }
                 launchSingleTop = true
@@ -58,8 +59,22 @@ fun AppNavigation(
 
         composable(AppRoutes.HOME) {
             HomeScreen(
+                onNavigateToAddFriend = {
+                    navController.navigate(AppRoutes.ADD_FRIEND)
+                },
                 onLogout = {
                     SessionManager.logout()
+                }
+            )
+        }
+
+        composable(AppRoutes.ADD_FRIEND) {
+            AddFriendScreen(
+                onFriendCreated = {
+                    navController.popBackStack()
+                },
+                onNavigateBack = {
+                    navController.popBackStack()
                 }
             )
         }

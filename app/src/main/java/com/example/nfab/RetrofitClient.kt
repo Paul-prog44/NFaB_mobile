@@ -1,5 +1,7 @@
 package com.example.nfab
 
+import com.example.nfab.api.AuthApi
+import com.example.nfab.api.FriendsApi
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit

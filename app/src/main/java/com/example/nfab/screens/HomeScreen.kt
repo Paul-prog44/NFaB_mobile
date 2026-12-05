@@ -13,7 +13,10 @@ import com.example.nfab.ui.theme.NFaBTheme
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    onLogout: () -> Unit = { SessionManager.logout() }
+    onLogout: () -> Unit = { SessionManager.logout()},
+    onNavigateToAddFriend: () -> Unit = {}
+
+
 ) {
     val session by SessionManager.session.collectAsState() //ecoute le changement de state
     val firstname = session?.user?.firstname ?: "Ami"
@@ -40,9 +43,7 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         Button(
-            onClick = {
-
-            },
+            onClick = onNavigateToAddFriend,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Ajouter un ami !")

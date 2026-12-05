@@ -8,8 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.nfab.LoginRequest
-import com.example.nfab.LoginResponse
+import com.example.nfab.api.LoginRequest
+import com.example.nfab.api.LoginResponse
 import com.example.nfab.RetrofitClient.authApi
 import com.example.nfab.SessionManager
 import com.example.nfab.ui.theme.NFaBTheme
