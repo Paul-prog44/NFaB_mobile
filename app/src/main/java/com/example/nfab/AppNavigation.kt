@@ -5,12 +5,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.nfab.SessionManager
 import com.example.nfab.screens.AddFriendScreen
 import com.example.nfab.screens.BirthdaysScreen
+import com.example.nfab.screens.FriendDetail
 import com.example.nfab.screens.HomeScreen
 import com.example.nfab.screens.LoginScreen
 import com.example.nfab.screens.RegisterScreen
@@ -87,6 +90,28 @@ fun AppNavigation(
             BirthdaysScreen(
                 onNavigateToAddFriend = {
                     navController.navigate(AppRoutes.ADD_FRIEND)
+                },
+                onFriendClick = { friendId ->
+                    navController.navigate(AppRoutes.friendDetail(friendId))
+                },
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = AppRoutes.FRIEND_DETAIL,
+            arguments = listOf(navArgument("friendId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val friendId = backStackEntry.arguments?.getInt("friendId") ?: return@composable
+            FriendDetail(
+                friendId = friendId,
+                onFriendUpdated = {
+                    navController.popBackStack()
+                },
+                onFriendDeleted = {
+                    navController.popBackStack()
                 },
                 onNavigateBack = {
                     navController.popBackStack()

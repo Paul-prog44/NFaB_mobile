@@ -71,7 +71,8 @@ private fun parseFriendBirthdays(
 fun BirthdaysScreen(
     modifier: Modifier = Modifier,
     onNavigateToAddFriend: () -> Unit = {},
-    onNavigateBack: () -> Unit = {}
+    onNavigateBack: () -> Unit = {},
+    onFriendClick: (Int) -> Unit = {}
 ) {
     var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -168,7 +169,8 @@ fun BirthdaysScreen(
                         items(upcomingList, key = { "upcoming_${it.friend.id}" }) { item ->
                             BirthdayCard(
                                 item = item,
-                                formattedDate = item.thisYearBirthday.format(formatter)
+                                formattedDate = item.thisYearBirthday.format(formatter),
+                                onClick = { onFriendClick(item.friend.id) }
                             )
                         }
                     }
@@ -185,7 +187,8 @@ fun BirthdaysScreen(
                         items(pastList, key = { "past_${it.friend.id}" }) { item ->
                             BirthdayCard(
                                 item = item,
-                                formattedDate = item.thisYearBirthday.format(formatter)
+                                formattedDate = item.thisYearBirthday.format(formatter),
+                                onClick = { onFriendClick(item.friend.id) }
                             )
                         }
                     }
@@ -207,7 +210,8 @@ fun BirthdaysScreen(
 @Composable
 private fun BirthdayCard(
     item: FriendBirthdayItem,
-    formattedDate: String
+    formattedDate: String,
+    onClick: () -> Unit
 ) {
     val badgeText = when {
         !item.isUpcomingThisYear -> "Passé"
@@ -216,7 +220,10 @@ private fun BirthdayCard(
         else -> "Dans ${item.daysUntilNext} j"
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

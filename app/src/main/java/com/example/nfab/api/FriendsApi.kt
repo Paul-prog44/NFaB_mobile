@@ -1,8 +1,12 @@
 package com.example.nfab.api
 
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
 data class CreateFriendRequest(
     val firstname: String,
@@ -31,4 +35,16 @@ interface FriendsApi {
 
     @GET("api/friends/")
     suspend fun getFriends(): List<FriendResponse>
+
+    @GET("api/friends/{friend_id}")
+    suspend fun getFriendById(@Path("friend_id") friendId: Int): FriendResponse
+
+    @PATCH("api/friends/{friend_id}")
+    suspend fun updateFriend(
+        @Path("friend_id") friendId: Int,
+        @Body request: CreateFriendRequest
+    ): FriendResponse
+
+    @DELETE("api/friends/{friend_id}")
+    suspend fun deleteFriend(@Path("friend_id") friendId: Int)
 }
