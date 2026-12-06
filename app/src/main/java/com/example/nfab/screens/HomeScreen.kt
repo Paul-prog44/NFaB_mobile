@@ -14,7 +14,8 @@ import com.example.nfab.ui.theme.NFaBTheme
 fun HomeScreen(
     modifier: Modifier = Modifier,
     onLogout: () -> Unit = { SessionManager.logout()},
-    onNavigateToAddFriend: () -> Unit = {}
+    onNavigateToAddFriend: () -> Unit = {},
+    onNavigateToBirthdays:() -> Unit = {}
 
 
 ) {
@@ -41,6 +42,15 @@ fun HomeScreen(
         )
 
         Spacer(modifier = Modifier.height(32.dp))
+
+        Button(
+            onClick = onNavigateToBirthdays,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Voir les anniversaires")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         Button(
             onClick = onNavigateToAddFriend,

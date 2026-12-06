@@ -1,6 +1,7 @@
 package com.example.nfab.api
 
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 
 data class CreateFriendRequest(
@@ -27,4 +28,7 @@ data class FriendResponse(
 interface FriendsApi {
     @POST("api/friends/")
     suspend fun createFriend(@Body request: CreateFriendRequest): FriendResponse
+
+    @GET("api/friends/")
+    suspend fun getFriends(): List<FriendResponse>
 }

@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.nfab.SessionManager
 import com.example.nfab.screens.AddFriendScreen
+import com.example.nfab.screens.BirthdaysScreen
 import com.example.nfab.screens.HomeScreen
 import com.example.nfab.screens.LoginScreen
 import com.example.nfab.screens.RegisterScreen
@@ -62,6 +63,9 @@ fun AppNavigation(
                 onNavigateToAddFriend = {
                     navController.navigate(AppRoutes.ADD_FRIEND)
                 },
+                onNavigateToBirthdays = {
+                    navController.navigate(AppRoutes.BIRTHDAYS)
+                },
                 onLogout = {
                     SessionManager.logout()
                 }
@@ -72,6 +76,17 @@ fun AppNavigation(
             AddFriendScreen(
                 onFriendCreated = {
                     navController.popBackStack()
+                },
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(AppRoutes.BIRTHDAYS) {
+            BirthdaysScreen(
+                onNavigateToAddFriend = {
+                    navController.navigate(AppRoutes.ADD_FRIEND)
                 },
                 onNavigateBack = {
                     navController.popBackStack()
