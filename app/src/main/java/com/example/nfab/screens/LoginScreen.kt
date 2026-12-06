@@ -13,6 +13,7 @@ import com.example.nfab.api.LoginResponse
 import com.example.nfab.RetrofitClient.authApi
 import com.example.nfab.SessionManager
 import com.example.nfab.ui.theme.NFaBTheme
+import com.example.nfab.ui.theme.components.AppLogo
 import kotlinx.coroutines.launch
 
 @Composable
@@ -35,10 +36,7 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Never Forget A Birthday",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        AppLogo(size = 300)
 
         Spacer(modifier = Modifier.height(32.dp))
 

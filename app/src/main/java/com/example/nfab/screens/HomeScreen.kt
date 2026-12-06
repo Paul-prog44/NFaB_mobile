@@ -9,6 +9,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.nfab.SessionManager
 import com.example.nfab.ui.theme.NFaBTheme
+import com.example.nfab.ui.theme.components.AppLogo
 
 @Composable
 fun HomeScreen(
@@ -29,6 +30,8 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        AppLogo(size = 150)
+
         Text(
             text = "Bonjour $firstname !",
             style = MaterialTheme.typography.headlineMedium
