@@ -3,10 +3,12 @@ package com.example.nfab.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.nfab.RetrofitClient.friendsApi
 import com.example.nfab.api.FriendResponse
@@ -21,7 +23,8 @@ private data class FriendBirthdayItem(
     val friend: FriendResponse,
     val thisYearBirthday: LocalDate,
     val daysUntilNext: Long,
-    val isUpcomingThisYear: Boolean
+    val isUpcomingThisYear: Boolean,
+    val ageThisYear: Int
 )
 
 private fun parseFriendBirthdays(
@@ -39,12 +42,14 @@ private fun parseFriendBirthdays(
             val isUpcoming = !thisYear.isBefore(today)
             val nextOccasion = if (isUpcoming) thisYear else thisYear.plusYears(1)
             val daysUntil = ChronoUnit.DAYS.between(today, nextOccasion)
+            val ageThisYear = (thisYear.year - birth.year).coerceAtLeast(0)
 
             FriendBirthdayItem(
                 friend = friend,
                 thisYearBirthday = thisYear,
                 daysUntilNext = daysUntil,
-                isUpcomingThisYear = isUpcoming
+                isUpcomingThisYear = isUpcoming,
+                ageThisYear = ageThisYear
             )
         } catch (_: DateTimeParseException) {
             null
@@ -219,16 +224,33 @@ private fun BirthdayCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = "${item.friend.firstname} ${item.friend.lastname}",
                     style = MaterialTheme.typography.titleSmall
                 )
-                Text(
-                    text = formattedDate,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = formattedDate,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Text(
+                            text = "${item.ageThisYear} ans",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
+                }
             }
             AssistChip(
                 onClick = {},
