@@ -84,7 +84,13 @@ fun LoginScreen(
                         )
                         onLoginSuccess(response)
                     } catch (e: Exception) {
-                        statusMessage = "Erreur de connexion : ${e.localizedMessage ?: "vérifie l'API"}"
+                        statusMessage = (e as? retrofit2.HttpException)
+                            ?.response()
+                            ?.errorBody()
+                            ?.string()
+                            ?.let { org.json.JSONObject(it).optString("detail").ifBlank { null } }
+                            ?: e.localizedMessage
+                                    ?: "Erreur de connexion : vérifie l'API"
                     } finally {
                         isLoading = false
                     }
