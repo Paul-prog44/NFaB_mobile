@@ -1,11 +1,14 @@
 package com.example.nfab.api
 
+import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 
 data class CreateFriendRequest(
@@ -26,7 +29,8 @@ data class FriendResponse(
     val date_of_birth: String,
     val created_at: String? = null,
     val notification_active: Boolean = false,
-    val auto_send_email: Boolean = false
+    val auto_send_email: Boolean = false,
+    val photo_path: String? = null
 )
 
 interface FriendsApi {
@@ -47,4 +51,12 @@ interface FriendsApi {
 
     @DELETE("api/friends/{friend_id}")
     suspend fun deleteFriend(@Path("friend_id") friendId: Int)
+
+    @Multipart
+    @POST("api/friends/{friend_id}/photo")
+    suspend fun uploadFriendPhoto(
+        @Path("friend_id") friendId: Int,
+            @Part file: MultipartBody.Part
+    ): FriendResponse
+
 }
