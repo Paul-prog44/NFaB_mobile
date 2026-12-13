@@ -2,12 +2,12 @@ package com.example.nfab.utils
 
 import android.content.Context
 import android.net.Uri
-import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
-import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 
-private const val MAX_PHOTO_BYTES = 5 * 1024 * 1024 // 5 Mo (aligné sur FastAPI)
+private const val MAX_PHOTO_BYTES = 5 * 1024 * 1024 // 5 Mo
 
 private val ALLOWED_MIME_TO_EXT = mapOf(
     "image/jpeg" to "jpg",
@@ -40,8 +40,8 @@ fun uriToPhotoPart(
         return Result.failure(IllegalArgumentException("La photo dépasse 5 Mo"))
     }
 
-    val mediaType = MediaType.parse(mimeType)
-    val requestBody = RequestBody.create(mediaType, bytes)
+    val mediaType = mimeType.toMediaTypeOrNull()
+    val requestBody = bytes.toRequestBody(mediaType)
     val part = MultipartBody.Part.createFormData(
         "file",
         "friend_${friendId}.$ext",

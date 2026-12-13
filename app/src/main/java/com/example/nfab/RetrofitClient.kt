@@ -1,5 +1,7 @@
 package com.example.nfab
 
+import android.content.Context
+import coil.ImageLoader
 import com.example.nfab.api.AuthApi
 import com.example.nfab.api.FriendsApi
 import okhttp3.Interceptor
@@ -8,7 +10,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
-    private const val BASE_URL = "http://152.228.141.99:8000/"
+    public const val BASE_URL = "http://152.228.141.99:8000/"
     private val authInterceptor = Interceptor { chain ->
         val token = SessionManager.session.value?.token?.access_token
         val request = if (!token.isNullOrBlank()) {
@@ -42,4 +44,9 @@ object RetrofitClient {
     val friendsApi: FriendsApi by lazy {
         retrofit.create(FriendsApi::class.java)
     }
+
+    fun imageLoader(context: Context): ImageLoader =
+        ImageLoader.Builder(context)
+            .okHttpClient(okHttpClient)
+            .build()
 }

@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.nfab.RetrofitClient.friendsApi
 import com.example.nfab.api.CreateFriendRequest
@@ -14,6 +15,14 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import com.example.nfab.ui.theme.TakeFriendPhotoButton
+import com.example.nfab.utils.uriToPhotoPart
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import com.example.nfab.RetrofitClient
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,6 +45,10 @@ fun FriendDetail(
     var showDatePicker by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    var photoUploading by remember { mutableStateOf(false) }
+    var photoVersion by remember { mutableIntStateOf(0) }
+
 
     val coroutineScope = rememberCoroutineScope()
     val datePickerState = rememberDatePickerState()
@@ -138,6 +151,42 @@ fun FriendDetail(
         if (isInitialLoading) {
             CircularProgressIndicator()
         } else {
+            val photoImageLoader = remember(context) { RetrofitClient.imageLoader(context) }
+            val photoUrl = "${RetrofitClient.BASE_URL.trimEnd('/')}/api/friends/$friendId/photo"
+
+            AsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(photoUrl)
+                    .setParameter("v", photoVersion)
+                    .crossfade(true)
+                    .build(),
+                imageLoader = photoImageLoader,
+                contentDescription = "Photo de profil",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(96.dp)
+                    .clip(CircleShape)
+            )
+
+            TakeFriendPhotoButton(
+                enabled = !isSaving && !photoUploading,
+                onPhotoReady = { uri ->
+                    coroutineScope.launch {
+                        photoUploading = true
+                        statusMessage = null
+                        try {
+                            val part = uriToPhotoPart(context, uri, friendId).getOrThrow()
+                            friendsApi.uploadFriendPhoto(friendId, part)
+                            photoVersion++
+                            statusMessage = "Photo envoyée !"
+                        } catch (e: Exception) {
+                            statusMessage = "Erreur photo : ${e.localizedMessage ?: "échec"}"
+                        } finally {
+                            photoUploading = false
+                        }
+                    }
+                }
+            )
             OutlinedTextField(
                 value = firstname,
                 onValueChange = { firstname = it },
