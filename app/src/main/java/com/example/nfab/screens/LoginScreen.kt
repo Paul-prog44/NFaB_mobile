@@ -76,7 +76,7 @@ fun LoginScreen(
                 coroutineScope.launch {
                     try {
                         val response = authApi.login(
-                            LoginRequest(email = email.trim(), password = password)
+                            LoginRequest(email = email.trim(), password = password.trim())
                         )
                         SessionManager.login(
                             user = response.user,
